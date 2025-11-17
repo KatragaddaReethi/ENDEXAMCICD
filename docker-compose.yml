@@ -1,0 +1,33 @@
+version: "3.8"
+
+services:
+  hms-backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: hospital-backend:latest
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/hmsdb
+      SPRING_DATASOURCE_USERNAME: hmsuser
+      SPRING_DATASOURCE_PASSWORD: hmspassword
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+    depends_on:
+      - db
+    restart: unless-stopped
+
+  db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_DB: hmsdb
+      POSTGRES_USER: hmsuser
+      POSTGRES_PASSWORD: hmspassword
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    restart: unless-stopped
+
+volumes:
+  db_data:
